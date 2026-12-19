@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RA Sales Board – Leads & Performance</title>
+<meta name="claude:search" content="A shared sales board for a stock market research analyst (RA) business. Employees log client leads with available capital, trading segment, start date, stage and remarks. Shows KPI cards, funnel, segment and employee performance charts and a leaderboard. Similar to a broker or advisory CRM.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--tx:#14202e;--mut:#64748b;--bd:#e2e8f0;--ac:#0f766e;--up:#16a34a;--dn:#dc2626;--in:#f1f5f9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#141d2e;--tx:#e6edf7;--mut:#8fa1ba;--bd:#24324a;--ac:#2dd4bf;--up:#4ade80;--dn:#f87171;--in:#0f1828;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#141d2e;--tx:#e6edf7;--mut:#8fa1ba;--bd:#24324a;--ac:#2dd4bf;--up:#4ade80;--dn:#f87171;--in:#0f1828;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero{background:linear-gradient(135deg,#0b2447 0%,#0f4c5c 55%,#0f766e 100%);color:#fff;padding:22px 16px 56px}
+.hi{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+h1{font-size:22px;margin:0}.hero p{margin:2px 0 0;opacity:.8;font-size:13px}
+.me{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.me input{background:rgba(255,255,255,.95);color:#111;border:0;border-radius:8px;padding:7px 9px;font:inherit;width:170px}
+.me button{background:#fff;color:#0f4c5c;border:0;border-radius:8px;padding:7px 11px;font-weight:700;cursor:pointer}
+.w{max-width:1200px;margin:-38px auto 0;padding:0 16px 24px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(15,35,70,.06)}
+h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;gap:12px;margin-bottom:12px}
+.k{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.k .card{border-top:4px solid var(--c);padding:12px 14px}
+.kv{font-size:22px;font-weight:800}.kl{color:var(--mut);font-size:12px}
+.c{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.chart{position:relative;height:235px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mut);font-weight:600}
+input,select{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:9px;padding:8px;min-width:0;width:100%}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:0}
+.btn{background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;border:0;border-radius:9px;padding:10px;font-weight:700;cursor:pointer;align-self:end}
+.x{background:transparent;color:var(--dn);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;cursor:pointer}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:middle}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:var(--in)}
+td input,td select{padding:5px 6px}
+#role{background:rgba(255,255,255,.16);padding:3px 10px;border-radius:99px;font-size:12px}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--in);border:1px solid var(--bd)}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0f766e,#22c55e)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.row select{width:auto}
+.up{color:var(--up);font-weight:700}.dn{color:var(--dn);font-weight:700}
+.na .ec{display:none}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(15,35,70,.08)}
+.tabs button.on{background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;border-color:transparent}
+#note{color:var(--mut);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="hi">
+<div><h1>📈 RA Sales Board</h1><p>Client leads • Capital available • Segment • Team performance</p><p><b id="role"></b></p></div>
+<div class="me"><b id="who"></b><input id="nm" placeholder="Enter your name (only once)"><button id="sv" type="button">Save name</button><button id="ch" type="button">Change</button></div>
+</div></div>
+
+<div class="w">
+<div class="tabs" id="tabs"><button type="button" data-t="add">➕ Add Lead</button><button type="button" data-t="leads">📋 My Leads</button><button type="button" data-t="dash">📊 My Dashboard</button></div>
+<div id="t-add">
+<div class="card" style="margin-bottom:12px">
+<h2>➕ Add new lead</h2>
+<form id="f">
+<label>Employee name *<select id="en" required></select></label>
+<label id="eol" hidden>Type employee name *<input id="eo" placeholder="Full name"></label>
+<label>Client name *<input id="cl" required placeholder="Client name"></label>
+<label>Phone<input id="ph" inputmode="tel" placeholder="Mobile number"></label>
+<label>Amount available to work (₹)<input id="cap" type="number" min="0" placeholder="e.g. 500000"></label>
+<label>Segment they work in<select id="sg"></select></label>
+<label>Start working date<input id="sd" type="date"></label>
+<label>Service fee / deal value (₹)<input id="val" type="number" min="0" placeholder="Fee"></label>
+<label>Stage<select id="st"></select></label>
+<label>Next follow-up<input id="fu" type="date"></label>
+<label style="grid-column:span 2">Remark / note<input id="nt" placeholder="Remark / note"></label>
+<button class="btn" type="submit">Save lead</button>
+</form>
+<div id="note"></div>
+</div>
+
+</div>
+<div id="t-leads" hidden>
+<div class="card">
+<h2 id="lt">All leads</h2>
+<div class="row"><input id="fd" type="date" title="Filter by update date" style="width:auto"><select id="fe"><option value="">All employees</option></select><select id="fs"><option value="">All stages</option></select><select id="fg"><option value="">All segments</option></select></div>
+<div class="sc"><table><thead><tr><th>Date</th><th class="ec">Employee</th><th>Client</th><th>Segment</th><th>Capital</th><th>Fee</th><th>Stage</th><th>Start date</th><th>Follow-up</th><th>Remark / Note</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</div>
+<div id="t-dash" hidden>
+<div class="grid k" id="kpi"></div>
+
+<div class="grid c">
+<div class="card"><h2>Sales funnel (leads per stage)</h2><div class="chart"><canvas id="c1"></canvas></div></div>
+<div class="card"><h2>Capital by segment (₹)</h2><div class="chart"><canvas id="c2"></canvas></div></div>
+<div class="card"><h2>Leads vs onboarded by employee</h2><div class="chart"><canvas id="c3"></canvas></div></div>
+<div class="card"><h2>Fee collected by employee (₹)</h2><div class="chart"><canvas id="c4"></canvas></div></div>
+</div>
+
+<div class="card" id="lbcard" style="margin-bottom:12px">
+<h2>🏆 Employee leaderboard</h2>
+<div class="sc"><table style="min-width:700px"><thead><tr><th>Employee</th><th>Leads</th><th>Won</th><th>Lost</th><th>Conversion</th><th>Fee collected</th><th>Capital onboarded</th></tr></thead><tbody id="lb"></tbody></table></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const STAGES=["New","Contacted","Demo","KYC","Won","Lost"];
+const SEG=["Equity Cash","Intraday","Futures & Options","Commodity","Currency","Mutual Funds","IPO / Investment","Long-term Advisory","Education"];
+const OLD={Meeting:"Demo",Proposal:"KYC"};
+const SC=["#94a3b8","#38bdf8","#a78bfa","#f59e0b","#22c55e","#ef4444"];
+const PAL=["#0f766e","#2563eb","#f59e0b","#a855f7","#ef4444","#06b6d4","#84cc16","#f472b6","#facc15"];
+const $=id=>document.getElementById(id);
+const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+let docs={},items=[],db=null,uid="local",isAdmin=false,charts={},me="";
+const dt=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"-";
+const mk=(el,cls,t)=>{const e=document.createElement(el);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
+STAGES.forEach(s=>{$("st").add(new Option(s,s));$("fs").add(new Option(s,s))});
+SEG.forEach(s=>{$("sg").add(new Option(s,s));$("fg").add(new Option(s,s))});
+const EMPS=["Rahul Sharma","Priya Verma","Amit Patel","Neha Singh"];
+$("en").add(new Option("— Select employee —",""));EMPS.forEach(n=>$("en").add(new Option(n,n)));$("en").add(new Option("Other (type name)","__o"));
+function showEo(){const o=$("en").value==="__o";$("eol").hidden=!o;$("eo").required=o}
+function setEn(n){if(EMPS.includes(n))$("en").value=n;else{$("en").value="__o";$("eo").value=n}showEo()}
+$("en").onchange=showEo;
+try{me=localStorage.getItem("emp")||""}catch(e){}
+function paintMe(){$("who").textContent=me?"👤 "+me:"👤 Welcome!";$("nm").style.display=$("sv").style.display=me?"none":"";$("ch").style.display=me?"":"none";paintRole()}
+$("sv").onclick=()=>{const v=$("nm").value.trim();if(!v)return;me=v;try{localStorage.setItem("emp",me)}catch(e){}paintMe()};
+$("ch").onclick=()=>{me="";paintMe()};
+paintMe();
+const stg=p=>OLD[p.stage]||p.stage;
+
+function stats(){
+  const m={};
+  items.forEach(p=>{const e=p.employee||"Unknown",r=m[e]||(m[e]={n:0,won:0,lost:0,fee:0,cap:0});
+    r.n++;const s=stg(p);
+    if(s==="Won"){r.won++;r.fee+=+p.value||0;r.cap+=+p.capital||0}else if(s==="Lost")r.lost++});
+  return m;
+}
+function chart(id,cfg){
+  if(charts[id]){charts[id].data=cfg.data;charts[id].update();return}
+  Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue("--mut").trim()||"#888";
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options||{});
+  charts[id]=new Chart($(id),cfg);
+}
+function render(){
+  const st=stats(),emps=Object.keys(st).sort();
+  const won=items.filter(p=>stg(p)==="Won"),cl=items.filter(p=>!["Won","Lost"].includes(stg(p)));
+  const sum=(a,f)=>a.reduce((t,p)=>t+(+p[f]||0),0);
+  const conv=items.length?Math.round(won.length/items.length*100):0;
+  const k=$("kpi");k.textContent="";
+  [["Total leads",items.length,"#2563eb"],["Onboarded (Won)",won.length,"#16a34a"],["Conversion",conv+"%","#a855f7"],["Capital in pipeline",fmt(sum(cl,"capital")),"#f59e0b"],["Capital onboarded",fmt(sum(won,"capital")),"#0f766e"],["Fee collected",fmt(sum(won,"value")),"#06b6d4"]].forEach(([l,v,c])=>{
+    const d=mk("div","card");d.style.setProperty("--c",c);d.append(mk("div","kv",v),mk("div","kl",l));k.append(d)});
+
+  chart("c1",{type:"bar",data:{labels:STAGES,datasets:[{data:STAGES.map(s=>items.filter(p=>stg(p)===s).length),backgroundColor:SC,borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  chart("c2",{type:"doughnut",data:{labels:SEG,datasets:[{data:SEG.map(g=>sum(items.filter(p=>p.segment===g),"capital")),backgroundColor:PAL}]},options:{plugins:{legend:{position:"right",labels:{boxWidth:10}}}}});
+  chart("c3",{type:"bar",data:{labels:emps,datasets:[{label:"Leads",data:emps.map(e=>st[e].n),backgroundColor:"#38bdf8",borderRadius:5},{label:"Won",data:emps.map(e=>st[e].won),backgroundColor:"#22c55e",borderRadius:5}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  chart("c4",{type:"bar",data:{labels:emps,datasets:[{label:"Fee collected",data:emps.map(e=>st[e].fee),backgroundColor:"#0f766e",borderRadius:5}]},options:{indexAxis:"y",plugins:{legend:{display:false}}}});
+
+  const lb=$("lb");lb.textContent="";
+  emps.sort((a,b)=>st[b].fee-st[a].fee||st[b].won-st[a].won).forEach((e,i)=>{
+    const r=st[e],cv=Math.round(r.won/r.n*100),tr=mk("tr"),bt=mk("td"),b=mk("div","bar"),f=mk("i");
+    f.style.width=cv+"%";b.append(f);bt.append(b,mk("span","kl",cv+"%"));
+    tr.append(mk("td",null,(["🥇 ","🥈 ","🥉 "][i]||"")+e),mk("td",null,r.n),mk("td","up",r.won),mk("td","dn",r.lost),bt,mk("td",null,fmt(r.fee)),mk("td",null,fmt(r.cap)));lb.append(tr)});
+
+  const fe=$("fe"),cur=fe.value;fe.length=1;emps.forEach(e=>fe.add(new Option(e,e)));fe.value=cur;
+  const tb=$("tb");tb.textContent="";
+  items.filter(p=>(!$("fd").value||new Date(p.updatedAt||0).toLocaleDateString("en-CA")===$("fd").value)&&(!$("fe").value||p.employee===$("fe").value)&&(!$("fs").value||stg(p)===$("fs").value)&&(!$("fg").value||p.segment===$("fg").value))
+   .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(p=>{
+    const tr=mk("tr");
+    const sel=mk("select");STAGES.forEach(s=>sel.add(new Option(s,s)));sel.value=stg(p);sel.onchange=()=>save(p.id,{stage:sel.value},p._uid);
+    const sd=mk("input");sd.type="date";sd.value=p.startDate||"";sd.onchange=()=>save(p.id,{startDate:sd.value},p._uid);
+    const rm=mk("input");rm.value=p.notes||"";rm.placeholder="Add remark";rm.onchange=()=>save(p.id,{notes:rm.value.trim()},p._uid);
+    const x=mk("button","x","✕");x.onclick=()=>del(p.id,p._uid);const ro=p._uid!==uid&&!isAdmin;sel.disabled=sd.disabled=rm.disabled=ro;if(ro)x.style.display="none";
+    const cell=(n)=>{const t=mk("td");t.append(n);return t};
+    const cn=mk("td");cn.append(mk("b",null,p.client),mk("div","kl",p.phone||""));
+    tr.append(mk("td","b0",dt(p.updatedAt)),mk("td","ec",p.employee),cn,cell(mk("span","b",p.segment||"-")),mk("td",null,fmt(p.capital)),mk("td",null,fmt(p.value)),cell(sel),cell(sd),mk("td",null,p.followUp||"-"),cell(rm),cell(x));
+    tb.append(tr)});
+}
+function rebuild(){items=[];Object.keys(docs).forEach(u=>{const d=docs[u];(d.items||[]).forEach(p=>items.push(Object.assign({},p,{_uid:u,employee:p.employee||d.name||"Unknown"})))});render()}
+function mine(){return docs[uid]||(docs[uid]={name:me,items:[]})}
+async function persist(u){
+  u=u||uid;const d=u===uid?mine():docs[u];if(u===uid&&me)d.name=me;
+  if(db){try{await db.doc("leads/"+u).set({name:d.name||"",items:d.items});$("note").textContent="Saved ✓"}catch(e){$("note").textContent="Could not save: "+(e.message||e.code)}}
+  rebuild();
+}
+function save(id,patch,u){u=u||uid;const d=u===uid?mine():docs[u];const it=d&&d.items.find(x=>x.id===id);if(!it)return;Object.assign(it,patch,{updatedAt:Date.now()});persist(u)}
+function del(id,u){u=u||uid;const d=u===uid?mine():docs[u];if(!d)return;if(!confirm("Delete this lead?"))return;d.items=d.items.filter(x=>x.id!==id);persist(u)}
+$("f").onsubmit=ev=>{
+  ev.preventDefault();
+  const emp=(isAdmin?($("en").value==="__o"?$("eo").value:$("en").value):me).trim();if(!emp){$("note").textContent="Please enter your name once at the top first.";return}if(!me){me=emp;try{localStorage.setItem("emp",me)}catch(e){}paintMe()}
+  const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=Date.now();
+  mine().items.push({id,employee:emp,client:$("cl").value.trim(),phone:$("ph").value.trim(),capital:+$("cap").value||0,segment:$("sg").value,startDate:$("sd").value,value:+$("val").value||0,stage:$("st").value,followUp:$("fu").value,notes:$("nt").value.trim(),createdAt:now,updatedAt:now});
+  ["cl","ph","cap","sd","val","fu","nt"].forEach(i=>$(i).value="");
+  persist();
+};
+function tab(n){["add","leads","dash"].forEach(t=>{$("t-"+t).hidden=t!==n});document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===n));Object.values(charts).forEach(c=>c.resize())}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+tab("add");
+function paintRole(){
+  $("role").textContent=isAdmin?"👑 Master view — all employees":"🔒 "+(me?me+" — ":"")+"only your leads are shown";
+  $("en").closest("label").style.display=isAdmin?"":"none";$("en").required=isAdmin;
+  if(!isAdmin){$("eol").hidden=true;$("eo").required=false}else if(me&&!$("en").value)setEn(me);
+  document.body.classList.toggle("na",!isAdmin);
+  $("lbcard").style.display=$("fe").style.display=isAdmin?"":"none";
+  document.querySelector('#tabs [data-t="leads"]').textContent=isAdmin?"📋 All Employees' Leads":"📋 My Leads";
+  document.querySelector('#tabs [data-t="dash"]').textContent=isAdmin?"📊 Master Dashboard":"📊 My Dashboard";
+  $("lt").textContent=isAdmin?"All leads — all employees (you can edit any lead)":"My leads";
+}
+$("fe").onchange=$("fs").onchange=$("fg").onchange=$("fd").onchange=render;
+render();
+paintRole();
+(async()=>{
+  const msg="Shared storage unavailable — data is temporary on this screen only.";
+  const err=e=>{$("note").textContent="Could not load data: "+(e.message||e.code)};
+  try{
+    const t=setTimeout(()=>{if(!db)$("note").textContent=msg},10000);
+    const user=await claude.use("user");
+    if(user){uid=await user.id();isAdmin=!!(await user.canEdit())}
+    db=await claude.use("db");clearTimeout(t);
+    paintRole();if(isAdmin)tab("dash");
+    if(!db||!user){$("note").textContent=msg;uid="local";return}
+    if(isAdmin)db.collection("leads").onSnapshot(s=>{docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild()},err);
+    else db.doc("leads/"+uid).onSnapshot(s=>{docs={};if(s.exists)docs[uid]=s.data();rebuild()},err);
+  }catch(e){$("note").textContent=msg}
+})();
+</script>
+</body>
+</html>
